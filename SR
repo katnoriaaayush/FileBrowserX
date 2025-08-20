@@ -1,0 +1,14 @@
+package com.example.fileexplorer.storage;
+
+import android.content.Intent;
+import java.io.File;
+import java.util.List;
+import com.example.fileexplorer.common.Result;
+
+public interface StorageRepository {
+    Result<List<FileItem>> listFiles(File dir);
+    Intent createOpenIntent(FileItem item);
+    Result<Boolean> deleteFile(FileItem item);
+    File getDefaultRoot();
+    boolean canRead(File dir);
+}

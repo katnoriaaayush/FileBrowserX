@@ -1,0 +1,33 @@
+package com.example.fileexplorer.ui;
+
+import android.view.*;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import java.util.*;
+
+public class BreadcrumbAdapter extends RecyclerView.Adapter<BreadcrumbAdapter.VH> {
+    public interface OnBreadcrumbClickListener{void onBreadcrumbClick(BreadcrumbItem b);}
+    private final List<BreadcrumbItem> data=new ArrayList<>();
+    private final OnBreadcrumbClickListener listener;
+    public BreadcrumbAdapter(OnBreadcrumbClickListener l){listener=l;}
+    public void submitList(List<BreadcrumbItem> items){
+        data.clear(); if(items!=null) data.addAll(items); notifyDataSetChanged();}
+    @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup p,int v){
+        return new VH(LayoutInflater.from(p.getContext())
+            .inflate(R.layout.item_breadcrumb,p,false));}
+    @Override public void onBindViewHolder(@NonNull VH h,int pos){
+        BreadcrumbItem it=data.get(pos);
+        boolean last=pos==data.size()-1;
+        h.name.setText(it.getName());
+        h.sep.setVisibility(last?View.GONE:View.VISIBLE);
+        h.name.setOnClickListener(last?null:v->listener.onBreadcrumbClick(it));
+    }
+    @Override public int getItemCount(){return data.size();}
+    static class VH extends RecyclerView.ViewHolder{
+        TextView name,sep;
+        VH(@NonNull View v){super(v);
+            name=v.findViewById(R.id.breadcrumbText);
+            sep=v.findViewById(R.id.breadcrumbSeparator);}
+    }
+}

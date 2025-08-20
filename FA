@@ -1,0 +1,43 @@
+package com.example.fileexplorer.ui;
+
+import android.view.*;
+import android.widget.*;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.example.fileexplorer.storage.FileItem;
+import com.example.fileexplorer.storage.utils.PathUtils;
+import com.example.fileexplorer.R;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+public class FileAdapter extends RecyclerView.Adapter<FileAdapter.VH> {
+    public interface OnFileClickListener{void onFileClick(FileItem f);void onFileLongClick(FileItem f);}
+    private final List<FileItem> data=new ArrayList<>();
+    private final OnFileClickListener l;private final SimpleDateFormat fmt=new SimpleDateFormat("MMM dd, yyyy",Locale.getDefault());
+    public FileAdapter(OnFileClickListener l){this.l=l;}
+    public void submitList(List<FileItem> d){data.clear();if(d!=null)data.addAll(d);notifyDataSetChanged();}
+    @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup p,int i){
+        return new VH(LayoutInflater.from(p.getContext()).inflate(R.layout.item_file,p,false));
+    }
+    @Override public void onBindViewHolder(@NonNull VH h,int pos){
+        FileItem it=data.get(pos);
+        h.name.setText(it.getName());
+        if(it.isDirectory()){h.icon.setImageResource(R.drawable.ic_folder);h.info.setText("Folder");}
+        else{h.icon.setImageResource(R.drawable.ic_file);
+            String sz=PathUtils.formatFileSize(it.getSize());
+            String dt=fmt.format(new Date(it.getLastModified()));
+            h.info.setText(sz+" • "+dt);
+        }
+        h.itemView.setOnClickListener(x->l.onFileClick(it));
+        h.itemView.setOnLongClickListener(x->{l.onFileLongClick(it);return true;});
+    }
+    @Override public int getItemCount(){return data.size();}
+    static class VH extends RecyclerView.ViewHolder{
+        ImageView icon;TextView name,info;
+        VH(@NonNull View v){super(v);
+            icon=v.findViewById(R.id.fileIcon);
+            name=v.findViewById(R.id.fileName);
+            info=v.findViewById(R.id.fileInfo);
+        }
+    }
+}

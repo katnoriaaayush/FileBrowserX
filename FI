@@ -1,0 +1,10 @@
+package com.example.fileexplorer.storage;
+
+public interface FileItem {
+    String getName();
+    String getPath();
+    boolean isDirectory();
+    long getSize();
+    long getLastModified();
+    boolean isHidden();
+}

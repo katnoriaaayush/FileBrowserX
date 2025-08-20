@@ -1,0 +1,26 @@
+package com.example.fileexplorer;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.FragmentTransaction;
+import com.example.fileexplorer.storage.PermissionHelper;
+import com.example.fileexplorer.ui.BrowserFragment;
+
+public class MainActivity extends AppCompatActivity {
+    @Override protected void onCreate(Bundle s) {
+        super.onCreate(s);
+        setContentView(R.layout.activity_main);
+        PermissionHelper.requestAllFilesAccess(this);
+        if (s==null) {
+            FragmentTransaction t=getSupportFragmentManager().beginTransaction();
+            t.replace(R.id.fragment_container,new BrowserFragment());
+            t.commit();
+        }
+    }
+    @Override public void onBackPressed() {
+        BrowserFragment f=(BrowserFragment)getSupportFragmentManager()
+                         .findFragmentById(R.id.fragment_container);
+        if (f!=null && f.onBackPressed()) return;
+        super.onBackPressed();
+    }
+}

@@ -1,0 +1,21 @@
+package com.example.fileexplorer.storage;
+
+import java.io.File;
+
+public class FileItemImpl implements FileItem {
+    private final String name,path;
+    private final boolean dir;
+    private final long size,mod;
+    private final boolean hidden;
+    public FileItemImpl(File f){
+        name=f.getName();path=f.getAbsolutePath();
+        dir=f.isDirectory();size=dir?0:f.length();
+        mod=f.lastModified();hidden=f.isHidden();
+    }
+    public String getName(){return name;}
+    public String getPath(){return path;}
+    public boolean isDirectory(){return dir;}
+    public long getSize(){return size;}
+    public long getLastModified(){return mod;}
+    public boolean isHidden(){return hidden;}
+}

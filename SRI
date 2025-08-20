@@ -1,0 +1,51 @@
+package com.example.fileexplorer.storage;
+
+import android.content.Intent;
+import android.net.Uri;
+import com.example.fileexplorer.common.Result;
+import com.example.fileexplorer.storage.utils.PathUtils;
+import java.io.File;
+import java.util.*;
+
+public class StorageRepositoryImpl implements StorageRepository {
+    @Override public Result<List<FileItem>> listFiles(File dir){
+        try{
+            List<FileItem> out=new ArrayList<>();
+            if(dir==null||!dir.exists()||!dir.isDirectory())return new Result.Success<>(out);
+            File[] files=dir.listFiles();
+            if(files!=null){
+                Arrays.sort(files,(a,b)->{
+                  if(a.isDirectory()!=b.isDirectory())
+                    return a.isDirectory()?-1:1;
+                  return a.getName().compareToIgnoreCase(b.getName());
+                });
+                for(File f:files) out.add(new FileItemImpl(f));
+            }
+            return new Result.Success<>(out);
+        }catch(Exception e){return new Result.Error<>(e);}
+    }
+    @Override public Intent createOpenIntent(FileItem it){
+        File f=new File(it.getPath());
+        String m=PathUtils.getMimeType(f);
+        Intent i=new Intent(Intent.ACTION_VIEW);
+        i.setDataAndType(Uri.fromFile(f),m);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return i;
+    }
+    @Override public Result<Boolean> deleteFile(FileItem it){
+        try{
+            File f=new File(it.getPath());
+            if(!f.exists())return new Result.Error<>(new IllegalArgumentException("Missing"));
+            boolean ok=f.isDirectory()?deleteDir(f):f.delete();
+            return new Result.Success<>(ok);
+        }catch(Exception e){return new Result.Error<>(e);}
+    }
+    private boolean deleteDir(File d){
+        for(File c:d.listFiles()){
+            if(c.isDirectory())deleteDir(c); else c.delete();
+        }
+        return d.delete();
+    }
+    @Override public File getDefaultRoot(){return PathUtils.getExternalStorageDirectory();}
+    @Override public boolean canRead(File d){return d!=null&&d.exists()&&d.canRead();}
+}

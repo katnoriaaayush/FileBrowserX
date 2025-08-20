@@ -1,0 +1,64 @@
+package com.example.fileexplorer.ui;
+
+import androidx.lifecycle.*;
+import com.example.fileexplorer.storage.*;
+import java.io.File;
+import java.util.*;
+
+public class BrowserViewModel extends ViewModel {
+    private final StorageRepository repo=new StorageRepositoryImpl();
+    private final MutableLiveData<List<FileItem>> files=new MutableLiveData<>();
+    private final MutableLiveData<List<BreadcrumbItem>> bc=new MutableLiveData<>();
+    private final MutableLiveData<Boolean> loading=new MutableLiveData<>();
+    private final MutableLiveData<String> error=new MutableLiveData<>();
+    private File current;
+
+    public BrowserViewModel(){
+        current=repo.getDefaultRoot();
+        load();
+    }
+    public LiveData<List<FileItem>> getFiles(){return files;}
+    public LiveData<List<BreadcrumbItem>> getBreadcrumbs(){return bc;}
+    public LiveData<Boolean> getLoading(){return loading;}
+    public LiveData<String> getError(){return error;}
+    public boolean canNavigateUp(){
+        return current.getParentFile()!=null && repo.canRead(current.getParentFile());
+    }
+    public boolean navigateUp(){
+        File p=current.getParentFile();
+        if (p!=null && repo.canRead(p)){ current=p; load(); return true; }
+        return false;
+    }
+    public void navigateToDirectory(FileItem it){
+        if (it.isDirectory()){ current=new File(it.getPath()); load(); }
+    }
+    public void navigateToBreadcrumb(BreadcrumbItem b){
+        current=new File(b.getPath()); load();
+    }
+    public void refresh(){ load(); }
+    public boolean deleteFile(FileItem it){
+        var r=repo.deleteFile(it);
+        if (r.isSuccess()){ load(); return ((Result.Success<Boolean>)r).data; }
+        error.postValue(((Result.Error<Boolean>)r).error.getMessage());
+        return false;
+    }
+    private void load(){
+        loading.postValue(true);
+        error.postValue(null);
+        var r=repo.listFiles(current);
+        if (r.isSuccess()) files.postValue(((Result.Success<List<FileItem>>)r).data);
+        else { files.postValue(Collections.emptyList());
+               error.postValue(((Result.Error<List<FileItem>>)r).error.getMessage()); }
+        updateBreadcrumbs();
+        loading.postValue(false);
+    }
+    private void updateBreadcrumbs(){
+        List<BreadcrumbItem> list=new ArrayList<>();
+        File c=current;
+        while(c!=null){ list.add(0,new BreadcrumbItem(
+               c.getName().isEmpty()?"/":c.getName(),c.getAbsolutePath())); 
+            c=c.getParentFile();
+        }
+        bc.postValue(list);
+    }
+}

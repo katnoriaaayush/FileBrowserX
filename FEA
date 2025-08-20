@@ -1,0 +1,7 @@
+package com.example.fileexplorer;
+
+import android.app.Application;
+
+public class FileExplorerApplication extends Application {
+    @Override public void onCreate() { super.onCreate(); }
+}

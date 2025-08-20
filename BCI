@@ -1,0 +1,8 @@
+package com.example.fileexplorer.ui;
+
+public final class BreadcrumbItem {
+    private final String name,path;
+    public BreadcrumbItem(String n,String p){name=n;path=p;}
+    public String getName(){return name;}
+    public String getPath(){return path;}
+}

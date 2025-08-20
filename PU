@@ -1,0 +1,15 @@
+package com.example.fileexplorer.storage.utils;
+
+import android.webkit.MimeTypeMap;
+import android.os.Environment;
+import java.io.File;
+
+public final class PathUtils {
+    public static String getMimeType(File f){
+        String ext=MimeTypeMap.getFileExtensionFromUrl(f.getName());
+        if(ext==null||ext.isEmpty())return "*/*";
+        String m=MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.toLowerCase());
+        return m!=null?m:"*/*";
+    }
+    public static File getExternalStorageDirectory(){return Environment.getExternalStorageDirectory();}
+}
